@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { GraduationCap, Check, RefreshCw } from 'lucide-react'
+import { GraduationCap, Check } from 'lucide-react'
 import {
   examCategories,
   type ExamCategory,
@@ -17,7 +17,6 @@ type FormState = {
   highestDegree: string
   passoutYear: string
   heardAboutUs: string
-  captchaAnswer: string
 }
 
 const EMPTY: FormState = {
@@ -27,7 +26,6 @@ const EMPTY: FormState = {
   highestDegree: '',
   passoutYear: '',
   heardAboutUs: '',
-  captchaAnswer: '',
 }
 
 const heardAboutUsOptions = [
@@ -44,41 +42,15 @@ const heardAboutUsOptions = [
   'Other',
 ]
 
-function createCaptcha() {
-  const first = Math.floor(Math.random() * 8) + 2
-  const second = Math.floor(Math.random() * 8) + 2
-
-  return {
-    question: `${first} + ${second}`,
-    answer: String(first + second),
-  }
-}
-
 export default function RegisterPage() {
   const router = useRouter()
 
   const [form, setForm] = useState<FormState>(EMPTY)
   const [category, setCategory] = useState<ExamCategory | null>(null)
   const [errors, setErrors] = useState<string[]>([])
-  const [captcha, setCaptcha] = useState({
-    question: '',
-    answer: '',
-  })
-  const [captchaReady, setCaptchaReady] = useState(false)
-
-  useEffect(() => {
-    setCaptcha(createCaptcha())
-    setCaptchaReady(true)
-  }, [])
 
   function update(field: keyof FormState, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }))
-  }
-
-  function refreshCaptcha() {
-    setCaptcha(createCaptcha())
-    setCaptchaReady(true)
-    setForm((prev) => ({ ...prev, captchaAnswer: '' }))
   }
 
   function validate(): string[] {
@@ -95,7 +67,6 @@ export default function RegisterPage() {
     if (!/^[0-9+\-\s]{7,15}$/.test(form.phone.trim())) {
       issues.push('A valid phone number is required.')
     }
-
 
     if (!form.highestDegree.trim()) {
       issues.push('Highest degree is required.')
@@ -115,14 +86,6 @@ export default function RegisterPage() {
 
     if (!category) {
       issues.push('Please select one course / category.')
-    }
-
-    if (!captchaReady) {
-      issues.push('Captcha is loading. Please wait.')
-    } else if (!form.captchaAnswer.trim()) {
-      issues.push('Captcha answer is required.')
-    } else if (form.captchaAnswer.trim() !== captcha.answer) {
-      issues.push('Captcha answer is incorrect.')
     }
 
     return issues
@@ -226,7 +189,6 @@ export default function RegisterPage() {
                 />
               </div>
 
-
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="highestDegree"
@@ -277,45 +239,6 @@ export default function RegisterPage() {
                   ))}
                 </select>
               </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="captchaAnswer"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Demo Captcha
-                </label>
-
-                <div className="flex gap-3">
-                  <div className="flex h-11 min-w-28 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-bold text-foreground">
-                    {captchaReady ? `${captcha.question} = ?` : 'Loading...'}
-                  </div>
-
-                  <input
-                    id="captchaAnswer"
-                    type="text"
-                    inputMode="numeric"
-                    value={form.captchaAnswer}
-                    onChange={(e) => update('captchaAnswer', e.target.value)}
-                    className={inputClass}
-                    placeholder="Enter answer"
-                    disabled={!captchaReady}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={refreshCaptcha}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                    aria-label="Refresh captcha"
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <p className="text-xs text-muted-foreground">
-                  This is a demo captcha for sample validation.
-                </p>
-              </div>
             </div>
           </section>
 
@@ -352,7 +275,9 @@ export default function RegisterPage() {
                     ].join(' ')}
                   >
                     <div className="flex w-full items-center justify-between">
-                      <span className="font-semibold text-foreground">{c.name}</span>
+                      <span className="font-semibold text-foreground">
+                        {c.name}
+                      </span>
 
                       <span
                         className={[
